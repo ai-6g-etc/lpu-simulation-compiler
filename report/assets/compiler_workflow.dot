@@ -1,0 +1,25 @@
+digraph CompilerWorkflow {
+    rankdir=LR;
+    node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=12];
+    edge [fontname="Helvetica", fontsize=10];
+
+    input [label="InputModel", fillcolor=lightblue];
+    import [label="FrontendImporter\n.import_model()", fillcolor=lightblue];
+    optimize [label="OptimizationPipeline\n.run()", fillcolor=lightgoldenrod];
+    lower [label="LoweringPipeline\n.lower()", fillcolor=palegreen];
+    schedule [label="StaticScheduler\n.schedule()", fillcolor=lightcoral];
+    barriers [label="insert_sync_barriers()", fillcolor=lightcoral];
+    codegen [label="BackendCodeGenerator\n.generate()", fillcolor=lightcoral];
+    simulate [label="LPUSimulator\n.run()", fillcolor=plum];
+
+    input -> import [label="model + example_inputs"];
+    import -> optimize [label="graph dict"];
+    optimize -> lower [label="optimized ops"];
+    lower -> schedule [label="lpu ops"];
+    schedule -> barriers [label="scheduled ops"];
+    barriers -> codegen [label="ops + barriers"];
+    codegen -> simulate [label="schedule JSON"];
+    simulate -> output [label="SimulationResult"];
+
+    output [label="Artifacts + Simulation", fillcolor=plum];
+}

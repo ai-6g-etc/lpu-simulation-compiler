@@ -1,0 +1,85 @@
+digraph LPUArchitecture {
+    rankdir=TB;
+    node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=12];
+    edge [fontname="Helvetica", fontsize=10];
+
+    subgraph cluster_frontend {
+        label="Frontend";
+        style=filled;
+        color=lightblue1;
+        pytorch [label="PyTorch Model"];
+        tf [label="TensorFlow Model"];
+        onnx [label="ONNX / Graph"];
+        importer [label="FrontendImporter\n(torch-mlir / tf-mlir)"];
+    }
+
+    subgraph cluster_ir {
+        label="Optimization Layer";
+        style=filled;
+        color=lightgoldenrod1;
+        torch_dialect [label="TORCH Dialect"];
+        tosa [label="TOSA Dialect"];
+        linalg [label="Linalg-on-Tensor"];
+        opt [label="OptimizationPipeline\n(fusion / DCE / layout / comm)"];
+    }
+
+    subgraph cluster_lpu {
+        label="LPU Dialect Layer";
+        style=filled;
+        color=palegreen;
+        stream [label="Stream Dialect"];
+        memory [label="Memory Dialect"];
+        compute [label="Compute Dialect\n(MXM / VXM)"];
+        network [label="Network Dialect"];
+        sync [label="Sync Dialect"];
+        lower [label="LoweringPipeline"];
+    }
+
+    subgraph cluster_backend {
+        label="Backend";
+        style=filled;
+        color=lightcoral;
+        scheduler [label="StaticScheduler\n+ LPUCostModel"];
+        codegen [label="BackendCodeGenerator"];
+        binary [label=".groqbin"];
+        schedule_json [label=".schedule.json"];
+        manifest [label=".manifest.json"];
+    }
+
+    subgraph cluster_runtime {
+        label="Runtime / Simulation";
+        style=filled;
+        color=plum;
+        runtime [label="LPURuntime"];
+        simulator [label="LPUSimulator\n(NumPy-based)"];
+        result [label="SimulationResult"];
+    }
+
+    pytorch -> importer;
+    tf -> importer;
+    onnx -> importer;
+    importer -> torch_dialect;
+    torch_dialect -> tosa;
+    tosa -> linalg;
+    linalg -> opt;
+    opt -> lower;
+    lower -> stream;
+    lower -> memory;
+    lower -> compute;
+    lower -> network;
+    lower -> sync;
+    stream -> scheduler;
+    memory -> scheduler;
+    compute -> scheduler;
+    network -> scheduler;
+    sync -> scheduler;
+    scheduler -> codegen;
+    codegen -> binary;
+    codegen -> schedule_json;
+    codegen -> manifest;
+    binary -> runtime;
+    schedule_json -> runtime;
+    manifest -> runtime;
+    runtime -> simulator;
+    simulator -> result;
+}

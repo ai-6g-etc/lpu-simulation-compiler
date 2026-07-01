@@ -1,0 +1,19 @@
+{
+  "ops": [
+    {"name": "aten::linear", "inputs": ["x", "w1", "b1"], "outputs": ["a"], "attrs": {}},
+    {"name": "aten::relu", "inputs": ["a"], "outputs": ["b"], "attrs": {}},
+    {"name": "aten::linear", "inputs": ["b", "w2", "b2"], "outputs": ["y"], "attrs": {}}
+  ],
+  "inputs": ["x"],
+  "outputs": ["y"],
+  "shapes": {
+    "x": [1, 784],
+    "w1": [784, 320],
+    "b1": [1, 320],
+    "a": [1, 320],
+    "b": [1, 320],
+    "w2": [320, 10],
+    "b2": [1, 10],
+    "y": [1, 10]
+  }
+}

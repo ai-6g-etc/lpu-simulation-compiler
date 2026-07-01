@@ -1,0 +1,49 @@
+digraph SimulationWorkflow {
+    rankdir=TB;
+    node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=12];
+    edge [fontname="Helvetica", fontsize=10];
+
+    schedule [label="Schedule JSON", fillcolor=lightcoral];
+    inputs [label="Input Tensors", fillcolor=lightblue];
+    sim [label="LPUSimulator", fillcolor=plum];
+
+    subgraph cluster_channels {
+        label="Stream Channels";
+        color=lightblue1;
+        ch_x [label="ch_x"];
+        ch_w [label="ch_w / params"];
+    }
+
+    subgraph cluster_sram {
+        label="SRAM State";
+        color=lightgoldenrod1;
+        sram [label="sram dict"];
+    }
+
+    subgraph cluster_exec {
+        label="Execute Ops in Order";
+        color=palegreen;
+        read [label="stream.read"];
+        mxm [label="mxm.compute"];
+        vxm [label="vxm.compute"];
+        write [label="stream.write"];
+        barrier [label="sync.barrier"];
+    }
+
+    schedule -> sim;
+    inputs -> sim;
+    sim -> ch_x [label="populate"];
+    sim -> ch_w [label="auto-alloc params"];
+    ch_x -> read;
+    ch_w -> read;
+    read -> sram [label="load .buf"];
+    sram -> mxm;
+    sram -> vxm;
+    mxm -> sram;
+    vxm -> sram;
+    sram -> write;
+    write -> outputs [label="produce outputs"];
+    barrier -> sram [label="deterministic sync"];
+
+    outputs [label="SimulationResult", fillcolor=plum];
+}
